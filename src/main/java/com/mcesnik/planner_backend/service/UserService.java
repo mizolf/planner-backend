@@ -44,4 +44,11 @@ public class UserService {
         userRepository.save(user);
         return UserResponse.from(user);
     }
+
+    @Transactional
+    public UserResponse markOnboardingComplete(User user) {
+        user.setOnboardingCompleted(true);
+        userRepository.save(user);
+        return UserResponse.from(user);
+    }
 }

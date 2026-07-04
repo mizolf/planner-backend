@@ -39,6 +39,11 @@ public class UserController {
         return ResponseEntity.ok(userService.updatePreferences(currentUser(), dto.getInterests()));
     }
 
+    @PutMapping("/me/onboarding-complete")
+    public ResponseEntity<UserResponse> completeOnboarding() {
+        return ResponseEntity.ok(userService.markOnboardingComplete(currentUser()));
+    }
+
     @GetMapping("/search")
     public ResponseEntity<UserResponse> searchByEmail(
             @RequestParam @Email(message = "Invalid email format") String email) {

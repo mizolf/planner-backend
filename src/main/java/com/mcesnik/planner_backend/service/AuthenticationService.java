@@ -52,6 +52,7 @@ public class AuthenticationService {
         user.setVerificationCode(generateVerificationCode());
         user.setVerificationCodeExpiresAt(LocalDateTime.now().plusMinutes(30));
         user.setEnabled(false);
+        user.setOnboardingCompleted(false);
         sendVerificationEmail(user);
         return userRepository.save(user);
     }

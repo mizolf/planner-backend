@@ -35,6 +35,10 @@ public class User implements UserDetails {
     private String password;
     private boolean enabled;
 
+    // Set to true once the user has finished (or skipped) the interest-selection
+    // onboarding shown on first login. Controlled by the frontend, never flipped on login.
+    private boolean onboardingCompleted;
+
     @Column(name = "verification_code")
     private String verificationCode;
 

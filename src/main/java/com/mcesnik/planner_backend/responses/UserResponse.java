@@ -21,12 +21,15 @@ public class UserResponse {
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private Set<Interest> preferredInterests;
 
+    private boolean onboardingCompleted;
+
     public static UserResponse from(User u) {
         return UserResponse.builder()
                 .id(u.getId())
                 .fullName(u.getFullName())
                 .email(u.getEmail())
                 .preferredInterests(u.getPreferredInterests())
+                .onboardingCompleted(u.isOnboardingCompleted())
                 .build();
     }
 }
