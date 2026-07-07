@@ -8,10 +8,12 @@ import org.springframework.stereotype.Component;
 public class ChatMessageMapper {
 
     public ChatMessageResponse toResponse(ChatMessage m) {
+        // sender is null when the author's account has been deleted;
+        // the frontend renders a "Deleted user" placeholder
         return ChatMessageResponse.builder()
                 .id(m.getId())
-                .senderId(m.getSender().getId())
-                .senderName(m.getSender().getFullName())
+                .senderId(m.getSender() != null ? m.getSender().getId() : null)
+                .senderName(m.getSender() != null ? m.getSender().getFullName() : null)
                 .content(m.getContent())
                 .createdAt(m.getCreatedAt())
                 .edited(m.isEdited())

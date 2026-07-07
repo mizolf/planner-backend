@@ -185,6 +185,12 @@ Content-Type: application/json
 
 …and a `CREATED` event is broadcast to `/topic/trips/1` (see STOMP section). The sender's own UI also renders the message from that broadcast, not from this 201 body.
 
+**Deleted senders:** `senderId` and `senderName` are `null` for messages whose
+author has since deleted their account (`docs/account-deletion.md`) — the
+messages themselves stay. The frontend should render a "Deleted user"
+placeholder; `senderId === currentUserId` own-message checks are unaffected,
+since `null` never matches a real id.
+
 **Validation:** blank or >2000-char content → `400`:
 
 ```json

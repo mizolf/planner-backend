@@ -4,6 +4,8 @@ import com.mcesnik.planner_backend.model.Enums.InviteStatus;
 import com.mcesnik.planner_backend.model.Enums.TripRole;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 
 import java.time.Instant;
 
@@ -25,6 +27,7 @@ public class TripInvite {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "inviter_id")
+    @OnDelete(action = OnDeleteAction.SET_NULL)
     private User inviter;
 
     @Column(nullable = false)
@@ -52,10 +55,12 @@ public class TripInvite {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "accepted_user_id")
+    @OnDelete(action = OnDeleteAction.SET_NULL)
     private User acceptedUser;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "revoked_by_id")
+    @OnDelete(action = OnDeleteAction.SET_NULL)
     private User revokedBy;
 
     @Version

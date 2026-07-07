@@ -9,6 +9,7 @@ import com.mcesnik.planner_backend.mapper.TripInviteMapper;
 import com.mcesnik.planner_backend.model.Enums.InviteStatus;
 import com.mcesnik.planner_backend.model.Enums.TripEventEntityType;
 import com.mcesnik.planner_backend.model.Enums.TripEventType;
+import com.mcesnik.planner_backend.model.Enums.TripRole;
 import com.mcesnik.planner_backend.model.Trip;
 import com.mcesnik.planner_backend.model.TripInvite;
 import com.mcesnik.planner_backend.model.User;
@@ -68,6 +69,11 @@ public class TripInviteService {
     @Transactional
     public TripInviteResponse createInvite(Long tripId, CreateInviteDTO dto, User currentUser) {
         authorizationService.validateOwner(tripId, currentUser);
+
+        // a trip has exactly one owner — the role is assigned only at trip creation
+        if (dto.getRole() == TripRole.OWNER) {
+            throw new RuntimeException("Cannot assign OWNER role");
+        }
 
         String email = dto.getEmail().toLowerCase(Locale.ROOT);
 

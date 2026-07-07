@@ -28,8 +28,10 @@ public class ChatMessage {
     @OnDelete(action = OnDeleteAction.CASCADE)
     private Trip trip;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "sender_id", nullable = false)
+    // nullable: the sender's account may have been deleted (ON DELETE SET NULL)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "sender_id")
+    @OnDelete(action = OnDeleteAction.SET_NULL)
     private User sender;
 
     @Column(nullable = false, length = 2000)
