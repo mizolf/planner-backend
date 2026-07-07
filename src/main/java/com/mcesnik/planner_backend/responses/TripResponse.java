@@ -28,6 +28,7 @@ public class TripResponse {
     private TripVisibility visibility;
     private BigDecimal budget;
     private Set<Interest> interests;
+    private String imageUrl;
     private Instant createdAt;
     private Instant updatedAt;
 }

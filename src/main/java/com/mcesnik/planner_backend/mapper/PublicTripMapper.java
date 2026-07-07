@@ -25,6 +25,7 @@ public class PublicTripMapper {
                 .endDate(trip.getEndDate())
                 .durationDays(durationDays(trip.getStartDate(), trip.getEndDate()))
                 .interests(trip.getInterests())
+                .imageUrl(trip.getImageUrl())
                 .ownerDisplayName(ownerDisplayName)
                 .memberCount(memberCount)
                 .build();
@@ -43,6 +44,7 @@ public class PublicTripMapper {
                 .endDate(trip.getEndDate())
                 .durationDays(durationDays(trip.getStartDate(), trip.getEndDate()))
                 .interests(trip.getInterests())
+                .imageUrl(trip.getImageUrl())
                 .ownerDisplayName(ownerDisplayName)
                 .memberCount(memberCount)
                 .days(days)

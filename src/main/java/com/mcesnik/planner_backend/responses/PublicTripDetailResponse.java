@@ -23,6 +23,7 @@ public class PublicTripDetailResponse {
     private LocalDate endDate;
     private long durationDays;
     private Set<Interest> interests;
+    private String imageUrl;
     private String ownerDisplayName;
     private int memberCount;
     private List<PublicTripDayResponse> days;

@@ -24,11 +24,14 @@ import com.mcesnik.planner_backend.repository.ActivityRepository;
 import com.mcesnik.planner_backend.repository.TripDayRepository;
 import com.mcesnik.planner_backend.repository.TripRepository;
 import com.mcesnik.planner_backend.repository.UserTripRepository;
+import com.mcesnik.planner_backend.exception.ImageStorageException;
 import com.mcesnik.planner_backend.exception.InvalidDateRangeException;
 import com.mcesnik.planner_backend.exception.ResourceNotFoundException;
 import com.mcesnik.planner_backend.exception.TripConflictException;
 import com.mcesnik.planner_backend.responses.TripDetailResponse;
 import com.mcesnik.planner_backend.responses.TripResponse;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -40,10 +43,13 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
 public class TripService {
+    private static final Logger log = LoggerFactory.getLogger(TripService.class);
 
     private final TripMapper tripMapper;
     private final TripRepository tripRepository;
@@ -56,8 +62,9 @@ public class TripService {
     private final UserTripMapper userTripMapper;
     private final ApplicationEventPublisher eventPublisher;
     private final ChangeDetector changeDetector;
+    private final SupabaseStorageService storageService;
 
-    public TripService(TripMapper tripMapper, TripRepository tripRepository, UserTripRepository userTripRepository, TripDayRepository tripDayRepository, ActivityRepository activityRepository, TripAuthorizationService authorizationService, TripDayMapper tripDayMapper, ActivityMapper activityMapper, UserTripMapper userTripMapper, ApplicationEventPublisher eventPublisher, ChangeDetector changeDetector) {
+    public TripService(TripMapper tripMapper, TripRepository tripRepository, UserTripRepository userTripRepository, TripDayRepository tripDayRepository, ActivityRepository activityRepository, TripAuthorizationService authorizationService, TripDayMapper tripDayMapper, ActivityMapper activityMapper, UserTripMapper userTripMapper, ApplicationEventPublisher eventPublisher, ChangeDetector changeDetector, SupabaseStorageService storageService) {
         this.tripMapper = tripMapper;
         this.tripRepository = tripRepository;
         this.userTripRepository = userTripRepository;
@@ -69,6 +76,7 @@ public class TripService {
         this.userTripMapper = userTripMapper;
         this.eventPublisher = eventPublisher;
         this.changeDetector = changeDetector;
+        this.storageService = storageService;
     }
 
 
@@ -186,7 +194,12 @@ public class TripService {
         Trip trip = tripRepository.findById(tripId)
                 .orElseThrow(() -> new RuntimeException("Trip not found"));
 
+        String imageUrl = trip.getImageUrl();
         tripRepository.delete(trip);
+
+        // best-effort: if the transaction rolls back after this, the file is gone
+        // but the trip remains — acceptable trade-off over orphaning files
+        storageService.extractObjectPath(imageUrl).ifPresent(storageService::delete);
     }
 
     @Transactional
@@ -273,6 +286,7 @@ public class TripService {
         clone.setDays(newDays);
 
         clone = tripRepository.save(clone);
+        clone.setImageUrl(cloneImageUrl(source.getImageUrl(), clone.getId()));
 
         UserTrip ownership = UserTrip.builder()
                 .user(currentUser)
@@ -287,5 +301,26 @@ public class TripService {
                 clone.getId(), clone.getName(), null));
 
         return tripMapper.toResponse(clone);
+    }
+
+    private String cloneImageUrl(String sourceImageUrl, Long cloneTripId) {
+        if (sourceImageUrl == null) {
+            return null;
+        }
+        Optional<String> sourceKey = storageService.extractObjectPath(sourceImageUrl);
+        if (sourceKey.isEmpty()) {
+            // external URL (e.g. inherited from a template) — safe to share,
+            // cleanup only ever deletes objects in our own bucket
+            return sourceImageUrl;
+        }
+        String ext = sourceKey.get().substring(sourceKey.get().lastIndexOf('.') + 1);
+        String destKey = "trips/" + cloneTripId + "/" + UUID.randomUUID() + "." + ext;
+        try {
+            storageService.copy(sourceKey.get(), destKey);
+            return storageService.publicUrl(destKey);
+        } catch (ImageStorageException e) {
+            log.warn("Failed to copy image for cloned trip {}, clone left without image", cloneTripId);
+            return null;
+        }
     }
 }

@@ -57,6 +57,7 @@ public class TripMapper {
                 .visibility(trip.getVisibility())
                 .budget(trip.getBudget())
                 .interests(trip.getInterests())
+                .imageUrl(trip.getImageUrl())
                 .createdAt(trip.getCreatedAt())
                 .updatedAt(trip.getUpdatedAt())
                 .build();
@@ -76,6 +77,7 @@ public class TripMapper {
         response.setVisibility(trip.getVisibility());
         response.setBudget(trip.getBudget());
         response.setInterests(trip.getInterests());
+        response.setImageUrl(trip.getImageUrl());
         response.setCreatedAt(trip.getCreatedAt());
         response.setUpdatedAt(trip.getUpdatedAt());
         response.setDays(days);

@@ -145,6 +145,7 @@ public class TripTemplateService {
                 .interests(template.getInterests() == null
                         ? new HashSet<>()
                         : new HashSet<>(template.getInterests()))
+                .imageUrl(template.getImageUrl())
                 .build();
 
         List<TripDay> newDays = new ArrayList<>();

@@ -19,6 +19,7 @@ public class PublicTripSummaryResponse {
     private LocalDate endDate;
     private long durationDays;
     private Set<Interest> interests;
+    private String imageUrl;
     private String ownerDisplayName;
     private int memberCount;
 }

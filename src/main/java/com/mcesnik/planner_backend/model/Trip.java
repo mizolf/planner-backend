@@ -71,4 +71,7 @@ public class Trip {
 
     @OneToMany(mappedBy = "trip", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<TripInvite> invites;
+
+    @Column(name = "image_url")
+    private String imageUrl;
 }
