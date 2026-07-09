@@ -39,15 +39,24 @@ public class SupabaseStorageService {
     }
 
     public void copy(String sourceKey, String destinationKey) {
+        copy(properties.bucket(), sourceKey, destinationKey);
+    }
+
+    public void copyFromTemplateBucket(String sourceKey, String destinationKey) {
+        copy(properties.templateBucket(), sourceKey, destinationKey);
+    }
+
+    // destination is always the trip bucket — the template bucket is never written to
+    private void copy(String sourceBucket, String sourceKey, String destinationKey) {
         try {
             supabaseStorageRestClient.post()
                     .uri("/storage/v1/object/copy")
                     .contentType(MediaType.APPLICATION_JSON)
-                    .body(new CopyRequest(properties.bucket(), sourceKey, destinationKey))
+                    .body(new CopyRequest(sourceBucket, sourceKey, properties.bucket(), destinationKey))
                     .retrieve()
                     .toBodilessEntity();
         } catch (RestClientException e) {
-            log.error("Failed to copy storage object {} to {}", sourceKey, destinationKey, e);
+            log.error("Failed to copy storage object {}/{} to {}", sourceBucket, sourceKey, destinationKey, e);
             throw new ImageStorageException("Failed to copy image in storage");
         }
     }
@@ -65,16 +74,32 @@ public class SupabaseStorageService {
     }
 
     public String publicUrl(String objectPath) {
-        return properties.url() + "/storage/v1/object/public/" + properties.bucket() + "/" + objectPath;
+        return publicUrl(properties.bucket(), objectPath);
+    }
+
+    public String templatePublicUrl(String objectPath) {
+        return publicUrl(properties.templateBucket(), objectPath);
+    }
+
+    private String publicUrl(String bucket, String objectPath) {
+        return properties.url() + "/storage/v1/object/public/" + bucket + "/" + objectPath;
     }
 
     public Optional<String> extractObjectPath(String imageUrl) {
-        String prefix = publicUrl("");
+        return extractObjectPath(properties.bucket(), imageUrl);
+    }
+
+    public Optional<String> extractTemplateObjectPath(String imageUrl) {
+        return extractObjectPath(properties.templateBucket(), imageUrl);
+    }
+
+    private Optional<String> extractObjectPath(String bucket, String imageUrl) {
+        String prefix = publicUrl(bucket, "");
         if (imageUrl == null || !imageUrl.startsWith(prefix)) {
             return Optional.empty();
         }
         return Optional.of(imageUrl.substring(prefix.length()));
     }
 
-    private record CopyRequest(String bucketId, String sourceKey, String destinationKey) {}
+    private record CopyRequest(String bucketId, String sourceKey, String destinationBucket, String destinationKey) {}
 }

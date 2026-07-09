@@ -3,7 +3,7 @@
     "slug": "nightlife",
     "name": "Nightlife",
     "description": "Clubs, festivals and late-night cities.",
-    "imageUrl": null,
+    "imageUrl": "nightlife.jpg",
     "displayOrder": 1,
     "templates": [
       {
@@ -15,7 +15,7 @@
         "longitude": 1.41975,
         "durationDays": 4,
         "recommendedSeason": "SUMMER",
-        "imageUrl": null,
+        "imageUrl": "ibiza.jpg",
         "estimatedBudget": 1200.0,
         "interests": [
           "NIGHTLIFE",
@@ -183,7 +183,7 @@
         "longitude": 13.39513,
         "durationDays": 3,
         "recommendedSeason": "AUTUMN",
-        "imageUrl": null,
+        "imageUrl": "berlin.jpg",
         "estimatedBudget": 700.0,
         "interests": [
           "NIGHTLIFE",
@@ -308,7 +308,7 @@
     "slug": "relax",
     "name": "Relax",
     "description": "Slow itineraries, beaches, spas and quiet places.",
-    "imageUrl": null,
+    "imageUrl": "relax.jpg",
     "displayOrder": 2,
     "templates": [
       {
@@ -320,7 +320,7 @@
         "longitude": 73.42694,
         "durationDays": 5,
         "recommendedSeason": "YEAR_ROUND",
-        "imageUrl": null,
+        "imageUrl": "maldives.jpg",
         "estimatedBudget": 3500.0,
         "interests": [
           "RELAXATION",
@@ -495,7 +495,7 @@
         "longitude": 115.26271,
         "durationDays": 4,
         "recommendedSeason": "SPRING",
-        "imageUrl": null,
+        "imageUrl": "bali.jpg",
         "estimatedBudget": 900.0,
         "interests": [
           "RELAXATION",
@@ -639,7 +639,7 @@
     "slug": "weekend-escape",
     "name": "Weekend Escape",
     "description": "Two- and three-day trips that fit into a long weekend.",
-    "imageUrl": null,
+    "imageUrl": "weekend-escape.jpg",
     "displayOrder": 3,
     "templates": [
       {
@@ -651,7 +651,7 @@
         "longitude": 14.41568,
         "durationDays": 2,
         "recommendedSeason": "AUTUMN",
-        "imageUrl": null,
+        "imageUrl": "prague.jpg",
         "estimatedBudget": 350.0,
         "interests": [
           "CULTURE",
@@ -773,7 +773,7 @@
         "longitude": 9.26488,
         "durationDays": 2,
         "recommendedSeason": "SUMMER",
-        "imageUrl": null,
+        "imageUrl": "como.jpg",
         "estimatedBudget": 600.0,
         "interests": [
           "NATURE",
@@ -870,7 +870,7 @@
     "slug": "adventure",
     "name": "Adventure",
     "description": "Treks, road trips and wild landscapes for the restless.",
-    "imageUrl": null,
+    "imageUrl": "adventure.jpg",
     "displayOrder": 4,
     "templates": [
       {
@@ -882,7 +882,7 @@
         "longitude": -19.00547,
         "durationDays": 5,
         "recommendedSeason": "SUMMER",
-        "imageUrl": null,
+        "imageUrl": "iceland.jpg",
         "estimatedBudget": 1800.0,
         "interests": [
           "ADVENTURE",
@@ -1112,7 +1112,7 @@
         "longitude": -7.98916,
         "durationDays": 5,
         "recommendedSeason": "SPRING",
-        "imageUrl": null,
+        "imageUrl": "marakech.jpg",
         "estimatedBudget": 900.0,
         "interests": [
           "ADVENTURE",

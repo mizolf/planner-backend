@@ -2,6 +2,7 @@ package com.mcesnik.planner_backend.service;
 
 import com.mcesnik.planner_backend.DTO.ApplyTripTemplateDTO;
 import com.mcesnik.planner_backend.event.TripEventRecorded;
+import com.mcesnik.planner_backend.exception.ImageStorageException;
 import com.mcesnik.planner_backend.exception.ResourceNotFoundException;
 import com.mcesnik.planner_backend.mapper.TemplateActivityMapper;
 import com.mcesnik.planner_backend.mapper.TemplateDayMapper;
@@ -34,6 +35,7 @@ import com.mcesnik.planner_backend.responses.TripStyleResponse;
 import com.mcesnik.planner_backend.responses.TripTemplateDetailResponse;
 import com.mcesnik.planner_backend.responses.TripTemplateSummaryResponse;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -43,6 +45,7 @@ import java.util.*;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class TripTemplateService {
 
     private final TripStyleRepository styleRepository;
@@ -55,6 +58,7 @@ public class TripTemplateService {
     private final TemplateActivityMapper activityMapper;
     private final TripMapper tripMapper;
     private final ApplicationEventPublisher eventPublisher;
+    private final SupabaseStorageService storageService;
 
     private static final int RECOMMENDED_LIMIT = 6;
 
@@ -145,7 +149,6 @@ public class TripTemplateService {
                 .interests(template.getInterests() == null
                         ? new HashSet<>()
                         : new HashSet<>(template.getInterests()))
-                .imageUrl(template.getImageUrl())
                 .build();
 
         List<TripDay> newDays = new ArrayList<>();
@@ -179,6 +182,7 @@ public class TripTemplateService {
         trip.setDays(newDays);
 
         trip = tripRepository.save(trip);
+        trip.setImageUrl(copyTemplateImage(template.getImageUrl(), trip.getId()));
 
         UserTrip ownership = UserTrip.builder()
                 .user(currentUser)
@@ -193,6 +197,26 @@ public class TripTemplateService {
                 trip.getId(), trip.getName(), null));
 
         return tripMapper.toResponse(trip);
+    }
+
+    private String copyTemplateImage(String templateImageUrl, Long tripId) {
+        if (templateImageUrl == null) {
+            return null;
+        }
+        Optional<String> sourceKey = storageService.extractTemplateObjectPath(templateImageUrl);
+        if (sourceKey.isEmpty()) {
+            // external URL — safe to share, cleanup only ever deletes objects in the trip bucket
+            return templateImageUrl;
+        }
+        String ext = sourceKey.get().substring(sourceKey.get().lastIndexOf('.') + 1);
+        String destKey = "trips/" + tripId + "/" + UUID.randomUUID() + "." + ext;
+        try {
+            storageService.copyFromTemplateBucket(sourceKey.get(), destKey);
+            return storageService.publicUrl(destKey);
+        } catch (ImageStorageException e) {
+            log.warn("Failed to copy template image for trip {}, trip left without image", tripId);
+            return null;
+        }
     }
 
     private int overlap(Set<Interest> userInterests, Set<Interest> templateInterests) {

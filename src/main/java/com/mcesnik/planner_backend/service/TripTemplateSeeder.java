@@ -42,6 +42,7 @@ public class TripTemplateSeeder {
     private final TemplateActivityRepository activityRepository;
     private final ObjectMapper objectMapper;
     private final ResourceLoader resourceLoader;
+    private final SupabaseStorageService storageService;
 
     @EventListener(ApplicationReadyEvent.class)
     @Transactional
@@ -82,12 +83,20 @@ public class TripTemplateSeeder {
         }
     }
 
+    // templates.json holds bare object filenames (environment-independent); full URLs pass through
+    private String resolveImageUrl(String imageRef) {
+        if (imageRef == null || imageRef.startsWith("http")) {
+            return imageRef;
+        }
+        return storageService.templatePublicUrl(imageRef);
+    }
+
     private TripStyle buildStyle(TripStyleSeedData data) {
         TripStyle style = TripStyle.builder()
                 .slug(data.slug())
                 .name(data.name())
                 .description(data.description())
-                .imageUrl(data.imageUrl())
+                .imageUrl(resolveImageUrl(data.imageUrl()))
                 .displayOrder(data.displayOrder())
                 .build();
 
@@ -110,7 +119,7 @@ public class TripTemplateSeeder {
                 .longitude(data.longitude())
                 .durationDays(data.durationDays())
                 .recommendedSeason(data.recommendedSeason())
-                .imageUrl(data.imageUrl())
+                .imageUrl(resolveImageUrl(data.imageUrl()))
                 .estimatedBudget(data.estimatedBudget())
                 .interests(data.interests())
                 .displayOrder(data.displayOrder())
