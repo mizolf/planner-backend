@@ -6,6 +6,7 @@ import com.mcesnik.planner_backend.DTO.ResendVerificationDTO;
 import com.mcesnik.planner_backend.DTO.VerifiedUserDTO;
 import com.mcesnik.planner_backend.exception.AccountAlreadyVerifiedException;
 import com.mcesnik.planner_backend.exception.AccountNotVerifiedException;
+import com.mcesnik.planner_backend.exception.EmailAlreadyInUseException;
 import com.mcesnik.planner_backend.exception.InvalidVerificationCodeException;
 import com.mcesnik.planner_backend.exception.ResourceNotFoundException;
 import com.mcesnik.planner_backend.model.User;
@@ -48,13 +49,20 @@ public class AuthenticationService {
 
     @Transactional
     public User signUp(RegisterUserDTO input) {
+        if (userRepository.existsByEmail(input.getEmail())) {
+            throw new EmailAlreadyInUseException("Email is already registered");
+        }
+
         User user = new User(input.getFullName(), input.getEmail(), passwordEncoder.encode(input.getPassword()));
         user.setVerificationCode(generateVerificationCode());
         user.setVerificationCodeExpiresAt(LocalDateTime.now().plusMinutes(30));
         user.setEnabled(false);
         user.setOnboardingCompleted(false);
-        sendVerificationEmail(user);
-        return userRepository.save(user);
+
+        // Persist before mailing so a failed save never sends a code for a non-existent account.
+        User savedUser = userRepository.save(user);
+        sendVerificationEmail(savedUser);
+        return savedUser;
     }
 
     public User authenticate(LoginUserDTO input) {
