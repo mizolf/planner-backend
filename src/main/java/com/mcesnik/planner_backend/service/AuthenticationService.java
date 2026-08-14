@@ -24,6 +24,8 @@ import java.util.Random;
 
 @Service
 public class AuthenticationService {
+    private static final int VERIFICATION_CODE_TTL_MINUTES = 30;
+
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
@@ -55,7 +57,7 @@ public class AuthenticationService {
 
         User user = new User(input.getFullName(), input.getEmail(), passwordEncoder.encode(input.getPassword()));
         user.setVerificationCode(generateVerificationCode());
-        user.setVerificationCodeExpiresAt(LocalDateTime.now().plusMinutes(30));
+        user.setVerificationCodeExpiresAt(LocalDateTime.now().plusMinutes(VERIFICATION_CODE_TTL_MINUTES));
         user.setEnabled(false);
         user.setOnboardingCompleted(false);
 
@@ -87,6 +89,10 @@ public class AuthenticationService {
         User user = userRepository.findByEmail(input.getEmail())
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
+        if (user.isEnabled()) {
+            throw new AccountAlreadyVerifiedException("Account is already verified");
+        }
+
         if (user.getVerificationCodeExpiresAt().isBefore(LocalDateTime.now())) {
             throw new InvalidVerificationCodeException("Verification code has expired");
         }
@@ -110,7 +116,7 @@ public class AuthenticationService {
         }
 
         user.setVerificationCode(generateVerificationCode());
-        user.setVerificationCodeExpiresAt(LocalDateTime.now().plusMinutes(15));
+        user.setVerificationCodeExpiresAt(LocalDateTime.now().plusMinutes(VERIFICATION_CODE_TTL_MINUTES));
         sendVerificationEmail(user);
         userRepository.save(user);
     }
