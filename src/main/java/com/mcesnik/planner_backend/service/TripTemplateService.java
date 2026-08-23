@@ -4,6 +4,7 @@ import com.mcesnik.planner_backend.DTO.ApplyTripTemplateDTO;
 import com.mcesnik.planner_backend.event.TripEventRecorded;
 import com.mcesnik.planner_backend.exception.ImageStorageException;
 import com.mcesnik.planner_backend.exception.ResourceNotFoundException;
+import com.mcesnik.planner_backend.exception.TripConflictException;
 import com.mcesnik.planner_backend.mapper.TemplateActivityMapper;
 import com.mcesnik.planner_backend.mapper.TemplateDayMapper;
 import com.mcesnik.planner_backend.mapper.TripMapper;
@@ -136,6 +137,12 @@ public class TripTemplateService {
 
         LocalDate startDate = dto.getStartDate();
         LocalDate endDate = startDate.plusDays(template.getDurationDays() - 1);
+
+        if (tripRepository.existsOverlappingTripForUser(currentUser.getId(), startDate, endDate)) {
+            throw new TripConflictException(
+                    TripConflictException.Code.OVERLAPPING_DATES,
+                    "You already have a trip during these dates");
+        }
 
         Trip trip = Trip.builder()
                 .name(dto.getName() != null ? dto.getName() : template.getName())
