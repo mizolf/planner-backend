@@ -7,6 +7,7 @@ import com.mcesnik.planner_backend.DTO.ai.GeneratedItinerary;
 import com.mcesnik.planner_backend.config.GeminiProperties;
 import com.mcesnik.planner_backend.exception.AIGenerationException;
 import com.mcesnik.planner_backend.model.Enums.Interest;
+import com.mcesnik.planner_backend.service.ai.ItineraryLanguage;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
@@ -41,9 +42,10 @@ public class GeminiClient {
         }
     }
 
-    public GeneratedItinerary generate(String destination, int numberOfDays, BigDecimal budget, Set<Interest> interests){
-        Map<String, Object> requestBody =
-                buildRequestBody(buildUserPrompt(destination, numberOfDays, budget, interests));
+    public GeneratedItinerary generate(String destination, int numberOfDays, BigDecimal budget, Set<Interest> interests, ItineraryLanguage language){
+        Map<String, Object> requestBody = buildRequestBody(
+                SYSTEM_PROMPT_TEMPLATE.formatted(language.getPromptName()),
+                buildUserPrompt(destination, numberOfDays, budget, interests));
 
         JsonNode response;
         try{
@@ -60,7 +62,7 @@ public class GeminiClient {
         return parseItinerary(response);
     }
 
-    private static final String SYSTEM_PROMPT = """
+    private static final String SYSTEM_PROMPT_TEMPLATE = """
           You are an expert travel itinerary planner. Given a destination, a number of days,
           a budget, and a list of traveler interests, produce a realistic day-by-day plan.
 
@@ -72,11 +74,12 @@ public class GeminiClient {
           - "category" must be one of: ATTRACTION, TRANSPORT, ACCOMMODATION, RESTAURANT, OTHER.
             Pick the best fit (a museum is ATTRACTION, a meal is RESTAURANT).
           - "location" must be a real, geocodable place name in or near the destination
-            (a place name, never coordinates).
+            (a place name, never coordinates). Never translate location names; keep them
+            exactly as they appear on the map.
           - "cost" is the estimated cost per activity in EUR. The sum of all costs across the
             whole trip must not exceed the given budget.
           - Tailor activities to the traveler's interests.
-          - Write all titles and descriptions in English.
+          - Write all "title", "name", and "description" values in %s.
           """;
 
     private static final String RESPONSE_SCHEMA_JSON = """
@@ -129,9 +132,9 @@ public class GeminiClient {
               """.formatted(numberOfDays, destination, budget, interestList);
     }
 
-    private Map<String, Object> buildRequestBody(String userPrompt) {
+    private Map<String, Object> buildRequestBody(String systemPrompt, String userPrompt) {
         return Map.of(
-                "systemInstruction", Map.of("parts", List.of(Map.of("text", SYSTEM_PROMPT))),
+                "systemInstruction", Map.of("parts", List.of(Map.of("text", systemPrompt))),
                 "contents", List.of(Map.of("parts", List.of(Map.of("text", userPrompt)))),
                 "generationConfig", Map.of(
                         "responseMimeType", "application/json",

@@ -53,7 +53,7 @@ public class ItineraryGenerationService {
     }
 
     @Transactional
-    public TripDetailResponse generateItinerary(Long tripId, User currentUser) {
+    public TripDetailResponse generateItinerary(Long tripId, User currentUser, ItineraryLanguage language) {
         tripAuthorizationService.validateEditorOrOwner(tripId, currentUser);
 
         Trip trip = tripRepository.findById(tripId)
@@ -74,7 +74,7 @@ public class ItineraryGenerationService {
             center = geocodingService.geocode(trip.getDestination(), null, null).orElse(null);
         }
 
-        GeneratedItinerary generatedItinerary = geminiClient.generate(trip.getDestination(), (int) numberOfDays, trip.getBudget(), trip.getInterests());
+        GeneratedItinerary generatedItinerary = geminiClient.generate(trip.getDestination(), (int) numberOfDays, trip.getBudget(), trip.getInterests(), language);
         if (generatedItinerary == null || generatedItinerary.days() == null) {
             throw new AIGenerationException("Gemini returned no itinerary days");
         }
