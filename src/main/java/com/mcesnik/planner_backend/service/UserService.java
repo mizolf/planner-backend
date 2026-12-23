@@ -2,6 +2,7 @@ package com.mcesnik.planner_backend.service;
 
 import com.mcesnik.planner_backend.DTO.ChangePasswordDTO;
 import com.mcesnik.planner_backend.exception.InvalidPasswordException;
+import com.mcesnik.planner_backend.exception.ResourceNotFoundException;
 import com.mcesnik.planner_backend.model.Enums.Interest;
 import com.mcesnik.planner_backend.model.User;
 import com.mcesnik.planner_backend.repository.UserRepository;
@@ -36,6 +37,16 @@ public class UserService {
         }
         user.setPassword(passwordEncoder.encode(dto.getNewPassword()));
         userRepository.save(user);
+    }
+
+    @Transactional
+    public UserResponse updateName(User user, String fullName) {
+        // The user from the token is detached and may be stale. Saving it would
+        // overwrite a change made to another field in the meantime.
+        User stored = userRepository.findById(user.getId())
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        stored.setFullName(fullName);
+        return UserResponse.from(stored);
     }
 
     @Transactional

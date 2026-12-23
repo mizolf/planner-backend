@@ -2,6 +2,7 @@ package com.mcesnik.planner_backend.controller;
 
 import com.mcesnik.planner_backend.DTO.ChangePasswordDTO;
 import com.mcesnik.planner_backend.DTO.DeleteAccountDTO;
+import com.mcesnik.planner_backend.DTO.UpdateNameDTO;
 import com.mcesnik.planner_backend.DTO.UpdatePreferencesDTO;
 import com.mcesnik.planner_backend.model.User;
 import com.mcesnik.planner_backend.responses.UserResponse;
@@ -41,6 +42,11 @@ public class UserController {
     public ResponseEntity<Void> changePassword(@Valid @RequestBody ChangePasswordDTO dto) {
         userService.changePassword(currentUser(), dto);
         return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping("/me/name")
+    public ResponseEntity<UserResponse> updateName(@Valid @RequestBody UpdateNameDTO dto) {
+        return ResponseEntity.ok(userService.updateName(currentUser(), dto.getFullName()));
     }
 
     @PutMapping("/me/preferences")

@@ -63,7 +63,7 @@ All routes require a JWT `Authorization: Bearer` header except `/auth/**` (signu
 | Base path | Covers |
 |---|---|
 | `/auth` | Signup, login, email verification, resend code, logout |
-| `/users` | Current-user profile, password, interest preferences, onboarding, account deletion, user search |
+| `/users` | Current-user profile, name, password, interest preferences, onboarding, account deletion, user search |
 | `/trips` | Trip CRUD, visibility, cover image upload/removal, cloning, public trip browsing |
 | `/trips/{tripId}/days` | Trip day CRUD |
 | `/trips/{tripId}/days/{dayId}/activities` | Activity CRUD |
