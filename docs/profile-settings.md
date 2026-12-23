@@ -1,12 +1,12 @@
 # Profile Settings
 
 Design documentation for the backend half of the profile-settings feature:
-letting a logged-in user **change their password** and **manage their travel
-preferences** (a set of `Interest` values stored per user).
+letting a logged-in user **change their name**, **change their password** and
+**manage their travel preferences** (a set of `Interest` values stored per user).
 
-The frontend counterpart (a `/settings` page plus a read-only "Travel style"
-section on `/profile`) is specced in `planner-frontend/docs/profile-settings.md`.
-This document covers only the API contract that spec depends on.
+The frontend counterpart is specced in `planner-frontend/docs/profile-settings.md`
+(password) and `planner-frontend/docs/profile-redesign.md` (name and interests on
+`/profile`). This document covers only the API contract those specs depend on.
 
 ## Motivation
 
@@ -32,12 +32,30 @@ All live on the existing `UserController` (`@RequestMapping("/users")`):
 | Method | Path | Body | Success | Notes |
 |--------|------|------|---------|-------|
 | GET | `/users/me` | — | `200` `UserResponse` | now a DTO, not the entity |
+| PUT | `/users/me/name` | `UpdateNameDTO` | `200` `UserResponse` | see [Changing the name](#changing-the-name) |
 | PUT | `/users/me/password` | `ChangePasswordDTO` | `204 No Content` | empty body on success |
 | PUT | `/users/me/preferences` | `UpdatePreferencesDTO` | `200` `UserResponse` | full replace of the set |
 
 The caller is always taken from the JWT (via `SecurityContextHolder`, the same
 way the existing `/me` does), never from the path or body — a user can only ever
 read or mutate their own account.
+
+## Changing the name
+
+`PUT /users/me/name` with `{ "fullName": "Ana Kovač" }`. No migration was needed.
+
+- `UpdateNameDTO` requires 2 to 100 characters. Its setter strips surrounding
+  whitespace before validation, so `" A "` is rejected. A rejected name is the
+  usual bean-validation `400` with `fieldErrors.fullName`.
+- Registration has no such limits. Existing names outside them stay until the user
+  changes them.
+- `UserService.updateName` loads the user again inside the transaction and changes
+  only the name. Saving the user from the token would overwrite a change made to
+  another field at the same time.
+- The JWT stays valid, because it is tied to the email.
+- Trip members, chat and invites read the name from the user, so they show the new
+  one. Existing activity entries keep the old name: `trip_events` stores
+  `actor_name` and `entity_name` as they were at that moment.
 
 ## Entity: `User.preferredInterests`
 
